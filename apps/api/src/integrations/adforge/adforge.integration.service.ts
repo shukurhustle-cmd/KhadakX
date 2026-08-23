@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
+import { PrismaClient } from '@prisma/client';
 import {
   AdforgeBusinessContext,
   AdforgeBusinessRecord,
@@ -15,8 +16,11 @@ const LAUNCH_DEDUPE_TTL_MS = 5 * 60 * 1000;
 export class AdforgeIntegrationService {
   private readonly logger = new Logger(AdforgeIntegrationService.name);
   private readonly recentLaunches = new Map<string, { at: number; result: AdforgeLaunchResult }>();
+  private readonly prisma: AdforgePrismaClient;
 
-  constructor(@Optional() private readonly prisma?: AdforgePrismaClient) {}
+  constructor(@Optional() prisma?: AdforgePrismaClient) {
+    this.prisma = prisma ?? (new PrismaClient() as unknown as AdforgePrismaClient);
+  }
 
   getStatus() {
     return {
@@ -51,10 +55,6 @@ export class AdforgeIntegrationService {
   }
 
   async launchFromBusiness(businessId: string, reason: string): Promise<AdforgeLaunchResult> {
-    if (!this.prisma) {
-      throw new Error('Prisma client is not available for AdForge launch');
-    }
-
     const dedupeKey = `${businessId}:${reason}`;
     const cached = this.recentLaunches.get(dedupeKey);
     if (cached && Date.now() - cached.at < LAUNCH_DEDUPE_TTL_MS) {
