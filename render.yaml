@@ -1,12 +1,71 @@
 services:
   - type: web
-    name: khakadx-web
+    name: khadakx-api-prod
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://khadakx-web.onrender.com,https://khadakx-web-app.onrender.com,https://khadakx-admin-dashboard.onrender.com,https://khadakx-adforge-ui.onrender.com
+      - key: ADFORGE_WEBHOOK_URL
+        sync: false
+      - key: ADFORGE_WEBHOOK_SECRET
+        sync: false
+      - key: WHATSAPP_BUSINESS_NUMBER
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+
+  - type: web
+    name: khadakx-web-app
     runtime: node
-    rootDir: .
-    buildCommand: corepack enable && pnpm install && pnpm --filter khakadx-web build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter khakadx-web... build
     startCommand: pnpm --filter khakadx-web start
     envVars:
       - key: NODE_VERSION
         value: 20.19.1
       - key: NEXT_PUBLIC_API_URL
-        value: https://khakadx-api.onrender.com
+        value: https://khadakx-api-prod.onrender.com
+      - key: NEXT_PUBLIC_ADFORGE_API_URL
+        value: https://adforge-backend-42s6.onrender.com
+
+  - type: web
+    name: khadakx-admin-dashboard
+    runtime: node
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @khakadx/admin-dashboard... build
+    startCommand: pnpm --filter @khakadx/admin-dashboard start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.1
+      - key: NEXT_PUBLIC_API_URL
+        value: https://khadakx-api-prod.onrender.com
+
+  - type: web
+    name: khadakx-adforge-ui
+    runtime: node
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm -C apps/adforge build
+    startCommand: pnpm -C apps/adforge start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.1
+      - key: NEXT_PUBLIC_ADFORGE_API_URL
+        value: https://adforge-backend-42s6.onrender.com
+
+databases:
+  - name: khadakx-db-prod
+    databaseName: khadakx_db_prod
+    plan: free
+    region: singapore
