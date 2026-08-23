@@ -35,3 +35,44 @@ export interface AdforgeEvent {
   occurredAt: string;
   payload: Record<string, unknown>;
 }
+
+export interface AdforgeBusinessEntitlement {
+  module: string;
+  status: string;
+}
+
+export interface AdforgeBusinessBlueprint {
+  version: number;
+  payload: Record<string, unknown>;
+}
+
+export interface AdforgeBusinessRecord {
+  id: string;
+  name: string;
+  industry: string;
+  description?: string | null;
+  website?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  country?: string | null;
+  entitlements: AdforgeBusinessEntitlement[];
+  blueprints: AdforgeBusinessBlueprint[];
+}
+
+export interface AdforgePrismaClient {
+  business: {
+    findUnique(args: { where: { id: string } }): Promise<AdforgeBusinessRecord | null>;
+  };
+}
+
+export interface AdforgeLaunchResult {
+  event: AdforgeEvent;
+  delivery: {
+    delivered: boolean;
+    configured: boolean;
+    eventId: string;
+    statusCode?: number;
+    error?: string;
+  };
+  duplicated: boolean;
+}
