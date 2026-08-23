@@ -1,9 +1,12 @@
 name: Import AdForge into KhadakX
 
+# RETIRED 2026-08-23: canonical AdForge repo is now shukurhustle-cmd/adforge.
+# sslastmile-ui/adforge is no longer used. Re-enable only if the source moves back.
 on:
   workflow_dispatch:
+    branches: []
   push:
-    branches: [main]
+    branches: [never-runs]
 
 permissions:
   contents: write
@@ -13,17 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[adforge-import]')
     steps:
-      - name: Checkout KhadakX
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Checkout AdForge
-        uses: actions/checkout@v4
-        with:
-          repository: sslastmile-ui/adforge
-          ref: master
-          path: .adforge-source
-          fetch-depth: 1
+      - name: Retired
+        run: echo "Workflow retired — AdForge source of truth is shukurhustle-cmd/adforge"
       - name: Import AdForge source
         shell: bash
         run: |
