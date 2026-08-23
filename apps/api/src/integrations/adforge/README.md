@@ -28,6 +28,7 @@ The sender retries transient failures up to three times with exponential backoff
 - `GET /api/integrations/adforge/health`
 - `POST /api/integrations/adforge/context/validate`
 - `POST /api/integrations/adforge/events/validate`
+- `POST /api/integrations/adforge/campaigns/launch` — body `{ businessId, reason? }`; loads the business, verifies an ACTIVE `adforge` entitlement, builds the context from the latest blueprint and delivers a signed `campaign.requested` event
 - `GET /api/integrations/myarea/health`
 - `POST /api/integrations/myarea/vendor/context`
 - `POST /api/integrations/myarea/listing/event`

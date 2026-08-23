@@ -61,7 +61,10 @@ export interface AdforgeBusinessRecord {
 
 export interface AdforgePrismaClient {
   business: {
-    findUnique(args: { where: { id: string } }): Promise<AdforgeBusinessRecord | null>;
+    findUnique(args: {
+      where: { id: string };
+      include?: { entitlements?: boolean; blueprints?: boolean };
+    }): Promise<(AdforgeBusinessRecord & { blueprints: { version: number; payload: unknown }[] }) | null>;
   };
 }
 

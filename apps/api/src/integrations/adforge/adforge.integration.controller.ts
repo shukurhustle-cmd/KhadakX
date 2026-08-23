@@ -27,4 +27,15 @@ export class AdforgeIntegrationController {
   validateEvent(@Body() event: AdforgeEvent) {
     return { valid: this.service.validateEvent(event), event };
   }
+
+  @Post('campaigns/launch')
+  async launchCampaign(@Body() body: { businessId: string; reason?: string }) {
+    const result = await this.service.launchFromBusiness(body.businessId, body.reason ?? 'manual launch');
+    return {
+      eventId: result.event.eventId,
+      delivered: result.delivery.delivered,
+      duplicated: result.duplicated,
+      delivery: result.delivery,
+    };
+  }
 }

@@ -17,3 +17,65 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String
+  industry    String   @default("restaurant")
+  description String?
+  website     String?
+  phone       String?
+  city        String?
+  country     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entitlements BusinessEntitlement[]
+  blueprints   BusinessBlueprint[]
+  menuItems    MenuItem[]
+}
+
+model BusinessEntitlement {
+  id         String   @id @default(cuid())
+  module     String
+  status     String   @default("ACTIVE")
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, module])
+}
+
+model BusinessBlueprint {
+  id         String   @id @default(cuid())
+  version    Int
+  payload    Json     @default("{}")
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, version])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Int
+  category    String   @default("Main Course")
+  available   Boolean  @default(true)
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id           String   @id @default(cuid())
+  status       String   @default("PENDING")
+  total        Int      @default(0)
+  tableId      String?
+  customerName String?
+  items        Json     @default("[]")
+  businessId   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

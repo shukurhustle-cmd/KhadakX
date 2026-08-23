@@ -64,17 +64,23 @@ export class AdforgeIntegrationService {
       if (Date.now() - entry.at >= LAUNCH_DEDUPE_TTL_MS) this.recentLaunches.delete(key);
     });
 
-    const business = await this.prisma.business.findUnique({ where: { id: businessId } });
+    const business = await this.prisma.business.findUnique({
+      where: { id: businessId },
+      include: { entitlements: true, blueprints: true },
+    });
     if (!business) {
       throw new Error(`Business ${businessId} not found`);
     }
 
-    const adforgeEntitlement = business.entitlements.find((e) => e.module === 'adforge');
+    const entitlements = (business.entitlements ?? []) as AdforgeBusinessRecord['entitlements'];
+    const blueprints = (business.blueprints ?? []).map((b) => ({ version: b.version, payload: b.payload as Record<string, unknown> })) as AdforgeBusinessRecord['blueprints'];
+
+    const adforgeEntitlement = entitlements.find((e) => e.module === 'adforge');
     if (!adforgeEntitlement || adforgeEntitlement.status !== 'ACTIVE') {
       throw new Error(`Business ${businessId} does not have an active adforge entitlement`);
     }
 
-    const blueprintVersion = business.blueprints.reduce(
+    const blueprintVersion = blueprints.reduce(
       (max, blueprint) => (blueprint.version > max ? blueprint.version : max),
       0,
     );
@@ -85,7 +91,7 @@ export class AdforgeIntegrationService {
         ? business.industry
         : 'other') as KhadakxVertical,
       displayName: business.name,
-      capabilities: business.entitlements
+      capabilities: entitlements
         .filter((entitlement) => entitlement.status === 'ACTIVE')
         .map((entitlement) => entitlement.module),
       marketing: {
@@ -105,7 +111,7 @@ export class AdforgeIntegrationService {
       payload: {
         context,
         blueprintVersion,
-        blueprintPayload: business.blueprints.find((b) => b.version === blueprintVersion)?.payload ?? {},
+        blueprintPayload: (business.blueprints ?? []).find((b) => b.version === blueprintVersion)?.payload ?? {},
         reason,
       },
     };
