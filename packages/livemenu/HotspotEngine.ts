@@ -36,8 +36,9 @@ export class HotspotEngine {
 
   processEvent(event: MouseEvent | TouchEvent, imageId: string, hotspots: Hotspot[]): Hotspot | null {
     const rect = (event.target as HTMLElement).getBoundingClientRect();
-    const x = ((event.clientX || 0) - rect.left) / rect.width * 100;
-    const y = ((event.clientY || 0) - rect.top) / rect.height * 100;
+    const point = 'clientX' in event ? event : { clientX: 0, clientY: 0 };
+    const x = (point.clientX - rect.left) / rect.width * 100;
+    const y = (point.clientY - rect.top) / rect.height * 100;
 
     for (const hotspot of hotspots) {
       if (x >= hotspot.x && x <= hotspot.x + hotspot.width &&
