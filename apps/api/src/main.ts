@@ -1,9 +1,15 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { execSync } from 'node:child_process';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  if (process.env.AUTO_MIGRATE === 'true') {
+    console.log('AUTO_MIGRATE: applying pending Prisma migrations...');
+    execSync('npx prisma migrate deploy', { stdio: 'inherit', cwd: `${__dirname}/..` });
+  }
+
   const app = await NestFactory.create(AppModule, { bodyParser: true });
   const origins = String(process.env.CORS_ORIGINS || '').split(',').map(v => v.trim()).filter(Boolean);
   app.enableCors({
