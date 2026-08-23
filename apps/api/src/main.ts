@@ -25,7 +25,7 @@ async function bootstrap() {
     service: 'khadakx-api',
     message: 'KhadakX API is running',
     health: '/api/health',
-    ready: '/api/ready',
+    ready: '/api/health/ready',
   }));
 
   const port = Number(process.env.PORT || 4000);
